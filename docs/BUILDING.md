@@ -35,7 +35,9 @@ Releases are built, signed and published from the maintainer's computer with
 Ordinary source builds contain **no CarPlay accessory identity**, exactly like DiPlay's. CarPlay
 cannot connect without the two files DiPlay's releases use (`offline-mfi/identity.pk8` and
 `offline-mfi/certificate.p7b`). They are never committed (`.gitignore` blocks `*.pk8` and
-`*.p7b`). Provide them only for a local car-test build:
+`*.p7b`). Provide them only for a local car-test build: put them in
+`~/.carlink-private/offline-mfi/` (the build picks that folder up automatically), or point to
+another folder with `DIPLAY_AUTH_ASSETS_DIR`:
 
 ```sh
 DIPLAY_AUTH_ASSETS_DIR=/path/to/dir-containing-offline-mfi ./gradlew :app:assembleDebug

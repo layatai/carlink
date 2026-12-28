@@ -6,8 +6,12 @@ plugins {
 
 // Optional local-only CarPlay accessory identity (see vendor/diplay docs). Ordinary builds
 // contain no credentials; CarPlay then reports that authentication assets are missing.
-val localAuthenticationAssets = providers.environmentVariable("DIPLAY_AUTH_ASSETS_DIR")
-    .orNull?.let { file(it).canonicalFile }
+// DIPLAY_AUTH_ASSETS_DIR overrides ~/.carlink-private, which is used when it holds the identity.
+val localAuthenticationAssets = (
+    providers.environmentVariable("DIPLAY_AUTH_ASSETS_DIR").orNull?.let { file(it) }
+        ?: System.getProperty("user.home")?.let { File(it, ".carlink-private") }
+            ?.takeIf { File(it, "offline-mfi/identity.pk8").isFile }
+)?.canonicalFile
 
 // About shows the CarPlay engine's own version. DiPlay keeps it in its (unbuilt) :mobile module,
 // so read it from there; a subtree pull then updates About without a CarLink change.
