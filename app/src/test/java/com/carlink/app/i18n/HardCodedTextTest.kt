@@ -33,6 +33,8 @@ class HardCodedTextTest {
         "ui/settings/StereoCarLinkDialog.kt" to setOf("adb shell pm enable com.syu.carlink", "adb shell pm disable-user --user 0 com.syu.carlink"),
         // Notice.detail, for the log; Home words the notice itself (Notices.kt).
         "connection/SessionManager.kt" to setOf("The phone has not answered for \${waited / 1000} s"),
+        // A product name, the same in every language.
+        "ui/settings/SettingsPages.kt" to setOf("Tomiro"),
     )
 
     /** Files of names, measured values and commands: nothing in them is a sentence for the driver. */
