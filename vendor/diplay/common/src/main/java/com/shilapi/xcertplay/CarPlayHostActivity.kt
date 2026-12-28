@@ -510,7 +510,10 @@ open class CarPlayHostActivity : ComponentActivity() {
     }
     private val mirrorsChanged: () -> Unit = {
         updateClusterMapShown()
-        if (MapMirrors.launcherShowsMap) CenterMapOverlay.hide()
+        if (MapMirrors.launcherShowsMap) {
+            CenterMapOverlay.hide()
+            scheduleLauncherOrientation()
+        }
     }
     // With Usage Access the card shows only over a home screen; null = not known (no monitor).
     private var homeMonitor: HomeScreenMonitor? = null
@@ -1643,6 +1646,22 @@ open class CarPlayHostActivity : ComponentActivity() {
     private var adbClusterConfigured = false
     // Whether the running session's cluster stream was sized for a physical cluster display.
     private var clusterStreamOnDisplay = false
+    private var launcherPortrait: Boolean? = null
+
+    // The main view can rotate in its square canvas, but the secondary video has a fixed size.
+    private fun scheduleLauncherOrientation() {
+        if (launcherPortrait == null) return
+        mainHandler.removeCallbacks(checkLauncherOrientation)
+        mainHandler.postDelayed(checkLauncherOrientation, DISPLAY_CHANGE_DEBOUNCE_MILLIS)
+    }
+
+    private val checkLauncherOrientation = Runnable {
+        val portrait = launcherPortrait ?: return@Runnable
+        if (!isDestroyed && sessionDisplay != null && (MapMirrors.launcherPortrait ?: screenPortrait()) != portrait) {
+            restartCarPlay("Dashboard map orientation changed")
+        }
+    }
+
 
     // DiLink 3 creates its cluster display only after DiPlay first projects to the cluster, which can
     // finish after the session has already asked for the virtual fallback stream.
@@ -1658,10 +1677,13 @@ open class CarPlayHostActivity : ComponentActivity() {
             }
         }
         override fun onDisplayRemoved(displayId: Int) = Unit
-        override fun onDisplayChanged(displayId: Int) = Unit
+        override fun onDisplayChanged(displayId: Int) {
+            if (displayId == Display.DEFAULT_DISPLAY) scheduleLauncherOrientation()
+        }
     }
 
     private fun clusterDisplayConfig(screen: android.util.DisplayMetrics): AirPlayDisplayConfig? {
+        launcherPortrait = null
         adbClusterConfigured = false
         clusterStreamOnDisplay = false
         requestedSmallWindowForStream = null
@@ -1753,13 +1775,14 @@ open class CarPlayHostActivity : ComponentActivity() {
                 }
             }
         }
-        // Negotiate the full dashboard in physical pixels, independent of the CarPlay app window.
         val fullscreen = AirPlayPersistence.loadLauncherMapSharing(this) && !AirPlayPersistence.loadCenterMapOverlay(this)
-        return CarPlayClusterDisplay.virtualMap(
-            if (fullscreen) screen.widthPixels else 1280,
-            if (fullscreen) screen.heightPixels else 720,
-            AirPlayPersistence.loadClusterContent(this),
-        ).also {
+        val content = AirPlayPersistence.loadClusterContent(this)
+        val map = if (fullscreen) {
+            val portrait = MapMirrors.launcherPortrait ?: (screen.heightPixels > screen.widthPixels)
+            launcherPortrait = portrait
+            CarPlayClusterDisplay.launcherMap(screen.widthPixels, screen.heightPixels, portrait, content)
+        } else CarPlayClusterDisplay.virtualMap(1280, 720, content)
+        return map.also {
             MapMirrors.streamAspect = it.widthPixels.toDouble() / it.heightPixels
             appendLog("Cluster map: requesting virtual ${it.widthPixels}x${it.heightPixels} stream for launcher/center card")
         }
@@ -2096,6 +2119,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         clusterMonitor?.stop()
         getSystemService(android.hardware.display.DisplayManager::class.java)
             ?.unregisterDisplayListener(clusterDisplayListener)
+        mainHandler.removeCallbacks(checkLauncherOrientation)
         mainHandler.removeCallbacks(hideIdleCenterMap)
         mainHandler.removeCallbacks(releaseIdleCluster)
         homeMonitor?.stop()

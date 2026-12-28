@@ -48,6 +48,19 @@ internal object MapMirrors {
     /** Called when the set of mirrors changes, so the dashboard map pause can stand aside. */
     var onChanged: (() -> Unit)? = null
 
+    // A background CarPlay activity can retain the previous orientation until it resumes.
+    var launcherPortrait: Boolean? = null
+        private set
+
+    fun launcherSize(width: Int, height: Int, screenLong: Int) {
+        // Ignore compact dashboard tiles and intermediate layout sizes.
+        if (minOf(width, height) <= 0 || maxOf(width, height) != screenLong) return
+        val portrait = height > width
+        if (launcherPortrait == portrait) return
+        launcherPortrait = portrait
+        onChanged?.invoke()
+    }
+
     /** Whether the iPhone streams the dashboard map right now. */
     var streamActive = false
         private set
@@ -58,6 +71,7 @@ internal object MapMirrors {
         } else {
             surfaces[key] = surface
         }
+        if (!launcherShowsMap) launcherPortrait = null
         sink?.invoke(key, surface)
         onChanged?.invoke()
     }

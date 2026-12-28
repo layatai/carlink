@@ -5,6 +5,22 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CarPlayClusterDisplayTest {
+    @Test fun launcherKeepsFullAspectWhenTheBackgroundHostHasStaleMetrics() {
+        for (portrait in listOf(true, false, true)) {
+            val map = CarPlayClusterDisplay.launcherMap(1080, 2400, portrait, CarPlayClusterDisplay.Content.MAP)
+            assertEquals(if (portrait) 720 else 1600, map.widthPixels)
+            assertEquals(if (portrait) 1600 else 720, map.heightPixels)
+        }
+    }
+
+    @Test fun rotatingThePhoneSwapsTheNativeMapDimensions() {
+        for ((w, h) in listOf(1080 to 2400, 2400 to 1080, 1080 to 2400)) {
+            val map = CarPlayClusterDisplay.virtualMap(w, h, CarPlayClusterDisplay.Content.MAP)
+            assertEquals(w, map.widthPixels)
+            assertEquals(h, map.heightPixels)
+        }
+    }
+
     @Test fun virtualMapMatchesPortraitCardAndKeepsLandscapeResolution() {
         val portrait = CarPlayClusterDisplay.virtualMap(1080, 2400, CarPlayClusterDisplay.Content.MAP)
         assertEquals(1080, portrait.widthPixels)

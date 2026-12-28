@@ -194,10 +194,19 @@ class MapEmbedService : Service() {
             MapMirrors.addStreamListener(streamListener)
             MapMirrors.addAspectListener(aspectListener)
             host.setView(root, width.coerceAtLeast(1), height.coerceAtLeast(1))
+            reportSize(width, height)
+        }
+
+        private fun reportSize(width: Int, height: Int) {
+            if (!fitMap) return
+            val bounds = getSystemService(android.view.WindowManager::class.java).maximumWindowMetrics.bounds
+            MapMirrors.launcherSize(width, height, maxOf(bounds.width(), bounds.height()))
         }
 
         fun resize(width: Int, height: Int) {
-            if (!released && width > 0 && height > 0) host.relayout(width, height)
+            if (released || width <= 0 || height <= 0) return
+            host.relayout(width, height)
+            reportSize(width, height)
         }
 
         fun release() {
