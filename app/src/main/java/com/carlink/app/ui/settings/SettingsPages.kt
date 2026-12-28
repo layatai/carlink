@@ -1,6 +1,8 @@
 package com.carlink.app.ui.settings
 
 import com.shilapi.xcertplay.AirPlayPersistence
+import com.shilapi.xcertplay.airplay.CarPlayClusterDisplay
+import com.shilapi.xcertplay.airplay.CarPlayClusterDisplay.MapScale
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -230,6 +232,22 @@ private fun LazyListScope.displayPage(ui: SettingsUi, actions: SettingsActions, 
                 AirPlayPersistence.saveLauncherMapSharing(context, it)
                 sharing = it
             }, description = stringResource(R.string.tomiro_map_detail))
+            GroupDivider()
+            var scale by androidx.compose.runtime.remember(context) {
+                mutableStateOf(AirPlayPersistence.launcherScale(context))
+            }
+            val bounds = context.getSystemService(android.view.WindowManager::class.java).maximumWindowMetrics.bounds
+            val map = CarPlayClusterDisplay.launcherMap(bounds.width(), bounds.height(),
+                bounds.height() > bounds.width(), CarPlayClusterDisplay.Content.MAP, scale)
+            SegmentedRow(stringResource(R.string.tomiro_map_size), listOf(
+                MapScale.STANDARD to stringResource(R.string.tomiro_map_standard),
+                MapScale.LARGE to stringResource(R.string.tomiro_map_large),
+                MapScale.EXTRA_LARGE to stringResource(R.string.tomiro_map_xl),
+            ), scale, { choice ->
+                AirPlayPersistence.saveLauncherScale(context, choice)
+                scale = choice
+            }, description = stringResource(R.string.tomiro_map_size_detail, map.widthPixels, map.heightPixels),
+                tags = nextConnection(ui))
         }
     }
     // One place for day and night: the phone's maps and CarLink's own screens, side by side (#95).

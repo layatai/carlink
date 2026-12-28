@@ -5,6 +5,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CarPlayClusterDisplayTest {
+    @Test fun eachScaleKeepsThePhoneAspectInBothOrientations() {
+        for ((scale, size) in listOf(
+            CarPlayClusterDisplay.MapScale.STANDARD to (720 to 1600),
+            CarPlayClusterDisplay.MapScale.LARGE to (504 to 1120),
+            CarPlayClusterDisplay.MapScale.EXTRA_LARGE to (360 to 800),
+        )) {
+            val portrait = CarPlayClusterDisplay.launcherMap(1080, 2400, true, CarPlayClusterDisplay.Content.MAP, scale)
+            val landscape = CarPlayClusterDisplay.launcherMap(2400, 1080, false, CarPlayClusterDisplay.Content.MAP, scale)
+            assertEquals(size, portrait.widthPixels to portrait.heightPixels)
+            assertEquals(size, landscape.heightPixels to landscape.widthPixels)
+        }
+    }
+
     @Test fun launcherKeepsFullAspectWhenTheBackgroundHostHasStaleMetrics() {
         for (portrait in listOf(true, false, true)) {
             val map = CarPlayClusterDisplay.launcherMap(1080, 2400, portrait, CarPlayClusterDisplay.Content.MAP)

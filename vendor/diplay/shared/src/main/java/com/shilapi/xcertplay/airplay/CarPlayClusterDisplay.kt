@@ -77,12 +77,15 @@ object CarPlayClusterDisplay {
     private const val FPS = 30
 
     // 360 × 800 preserves a 9:20 phone panel with both dimensions aligned to 8 pixels.
-    private const val LAUNCHER_SHORT_EDGE = 360
+    enum class MapScale(val shortEdge: Int) {
+        STANDARD(720), LARGE(504), EXTRA_LARGE(360)
+    }
 
     // Keep the entire map visible while making the navigation symbols larger.
-    fun launcherMap(width: Int, height: Int, portrait: Boolean, content: Content): AirPlayDisplayConfig {
+    fun launcherMap(width: Int, height: Int, portrait: Boolean, content: Content,
+        scale: MapScale = MapScale.EXTRA_LARGE): AirPlayDisplayConfig {
         val short = minOf(width, height).coerceAtLeast(1)
-        val pixels = minOf(short, LAUNCHER_SHORT_EDGE)
+        val pixels = minOf(short, scale.shortEdge)
         val long = roundTo8(maxOf(width, height) * pixels.toDouble() / short)
         return if (portrait) virtualMap(pixels, long, content) else virtualMap(long, pixels, content)
     }

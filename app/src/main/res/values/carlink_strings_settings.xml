@@ -450,4 +450,9 @@
     <string name="carlink_settings_language_system">Same as the system</string>
     <string name="tomiro_map">Share live CarPlay map</string>
     <string name="tomiro_map_detail">Allow companion apps signed with the same key to display the map. Reconnect CarPlay to start sharing.</string>
+    <string name="tomiro_map_size">Map label size</string>
+    <string name="tomiro_map_standard">Standard</string>
+    <string name="tomiro_map_large">Large</string>
+    <string name="tomiro_map_xl">XL</string>
+    <string name="tomiro_map_size_detail">%1$d × %2$d px · Larger labels show less road. Reconnect CarPlay to apply.</string>
 </resources>

@@ -1780,7 +1780,8 @@ open class CarPlayHostActivity : ComponentActivity() {
         val map = if (fullscreen) {
             val portrait = MapMirrors.launcherPortrait ?: (screen.heightPixels > screen.widthPixels)
             launcherPortrait = portrait
-            CarPlayClusterDisplay.launcherMap(screen.widthPixels, screen.heightPixels, portrait, content)
+            CarPlayClusterDisplay.launcherMap(screen.widthPixels, screen.heightPixels, portrait, content,
+                AirPlayPersistence.launcherScale(this))
         } else CarPlayClusterDisplay.virtualMap(1280, 720, content)
         return map.also {
             MapMirrors.streamAspect = it.widthPixels.toDouble() / it.heightPixels

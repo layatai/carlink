@@ -1,5 +1,6 @@
 package com.shilapi.xcertplay
 
+import com.shilapi.xcertplay.airplay.CarPlayClusterDisplay.MapScale
 import android.content.Context
 import android.content.Intent
 import android.os.Binder
@@ -39,6 +40,15 @@ class MapEmbedSurfaceControlHostShadow {
 @Config(sdk = [33], shadows = [MapEmbedSurfaceControlHostShadow::class])
 @LooperMode(LooperMode.Mode.PAUSED)
 class MapEmbedServiceTest {
+    @Test fun mapSizeDefaultsToExtraLargeAndSurvivesReopening() = withService { launcher ->
+        val context = launcher.service
+        assertEquals(MapScale.EXTRA_LARGE, AirPlayPersistence.launcherScale(context))
+        for (choice in MapScale.entries) {
+            AirPlayPersistence.saveLauncherScale(context, choice)
+            assertEquals(choice, AirPlayPersistence.launcherScale(context.applicationContext))
+        }
+    }
+
     @Test fun fullscreenPortraitPreservesAllFourCornersAtNativeSize() {
         val video = android.view.TextureView(org.robolectric.RuntimeEnvironment.getApplication())
         val original = MapMirrors.streamAspect

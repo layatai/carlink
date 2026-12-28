@@ -108,6 +108,7 @@ object AirPlayPersistence {
     private const val KEY_ADB_CLUSTER_ACTIVITY = "adb_cluster_activity_enabled"
     private const val KEY_CENTER_MAP_OVERLAY = "center_map_overlay"
     private const val KEY_CENTER_MAP_AUTO_HIDE = "center_map_auto_hide"
+    private const val KEY_LAUNCHER_SCALE = "launcher_map_scale"
     private const val KEY_LAUNCHER_MAP_SHARING = "launcher_map_sharing"
     private const val KEY_LAUNCHER_BUBBLE = "launcher_bubble"
     private const val KEY_LAUNCHER_BUBBLE_SIZE = "launcher_bubble_size"
@@ -1034,6 +1035,16 @@ object AirPlayPersistence {
     /** Other launchers may show the live dashboard map in their own screen (MapEmbedService). */
     fun loadLauncherMapSharing(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_LAUNCHER_MAP_SHARING, false)
+
+    fun launcherScale(context: Context): CarPlayClusterDisplay.MapScale {
+        val saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LAUNCHER_SCALE, null)
+        return CarPlayClusterDisplay.MapScale.entries.firstOrNull { it.name == saved }
+            ?: CarPlayClusterDisplay.MapScale.EXTRA_LARGE
+    }
+
+    fun saveLauncherScale(context: Context, scale: CarPlayClusterDisplay.MapScale) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_LAUNCHER_SCALE, scale.name).apply()
+    }
 
     fun saveLauncherMapSharing(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LAUNCHER_MAP_SHARING, enabled).apply()
