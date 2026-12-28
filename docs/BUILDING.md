@@ -22,9 +22,10 @@ python3 scripts/resource_collisions.py --check
 The debug APK (`com.carlink.app.hudtest`) is in `app/build/outputs/apk/debug/`. It installs
 alongside DiAuto and DiPlay. Run one projection app at a time.
 
-The project uses **no GitHub Actions**: tests run locally, before every pull request and (through
-`scripts/release.sh`) before every release. `dev.sh test` (below) runs the same checks as the
-commands above.
+GitHub Actions runs the resource-collision check, the unit tests, lint and a debug build on
+pull requests and pushes to `main` (`.github/workflows/ci.yml`); it builds no release APK.
+Run the same checks locally before opening a pull request; `dev.sh test` (below) runs the tests
+and resource check.
 
 Releases are built, signed and published from the maintainer's computer with
 `scripts/release.sh`: [RELEASING.md](RELEASING.md). Versions and changes:
