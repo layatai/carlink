@@ -23,10 +23,12 @@ The debug APK (`com.carlink.app.hudtest`) is in `app/build/outputs/apk/debug/`. 
 alongside DiAuto and DiPlay. Run one projection app at a time.
 
 GitHub Actions runs the resource-collision check, the unit tests and a debug build on pull
-requests and pushes to `main`, plus an R8 release build (debug-signed and without the CarPlay
-identity) on pushes to `main` (`.github/workflows/ci.yml`). It builds no publishable APK. Lint is
-not run in CI: `:app:lintDebug` hangs in `:carplay-common:lintAnalyzeDebug` on hosted runners; run
-it locally.
+requests and pushes to `main`, plus an R8 release build on pushes to `main`
+(`.github/workflows/ci.yml`). The release build takes the CarPlay identity and the Tomiro
+development signing key from repository secrets, so its artifact can sign in to CarPlay and share
+the map with a same-signed Tomiro client. It is not a publishable release (that key is not in CI).
+Lint is not run in CI: `:app:lintDebug` hangs in `:carplay-common:lintAnalyzeDebug` on hosted
+runners; run it locally.
 Run the same checks locally before opening a pull request; `dev.sh test` (below) runs the tests
 and resource check.
 

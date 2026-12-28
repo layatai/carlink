@@ -1,5 +1,7 @@
-# Source checks and test builds. Signed release APKs are built and published on the maintainer's
-# computer (scripts/release.sh): neither the release signing key nor the CarPlay identity is here.
+# Source checks and test builds. On pushes to main the CarPlay identity and the Tomiro signing
+# key come from repository secrets, so the uploaded release APK can sign in to CarPlay and share
+# the map with a same-signed Tomiro client. Publishable releases are still built locally with
+# scripts/release.sh.
 name: CI
 
 on:
@@ -102,26 +104,37 @@ jobs:
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug
 
-      # On merges to main, also build the R8 release variant, signed with the debug key only and
-      # without a CarPlay identity, published as a workflow artifact for testing.
-      - name: Ensure debug signing key
+      # The CI release carries the CarPlay identity and is signed with the same development key as
+      # Tomiro Receiver, both stored as repository secrets. A fork without them cannot build it.
+      - name: Prepare CarPlay identity and signing key
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          CARPLAY_IDENTITY_PK8: ${{ secrets.CARPLAY_IDENTITY_PK8 }}
+          CARPLAY_CERT_P7B: ${{ secrets.CARPLAY_CERT_P7B }}
+          ANDROID_DEBUG_KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
         run: |
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            mkdir -p "$HOME/.android"
-            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android \
-              -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" \
-              -keyalg RSA -keysize 2048 -validity 10000
-          fi
+          set -euo pipefail
+          for name in CARPLAY_IDENTITY_PK8 CARPLAY_CERT_P7B ANDROID_DEBUG_KEYSTORE; do
+            [ -n "${!name}" ] || { echo "$name secret is not set" >&2; exit 1; }
+          done
+          auth="$RUNNER_TEMP/carlink-auth"
+          mkdir -p "$auth/offline-mfi"
+          printf '%s' "$CARPLAY_IDENTITY_PK8" | base64 -d > "$auth/offline-mfi/identity.pk8"
+          printf '%s' "$CARPLAY_CERT_P7B" | base64 -d > "$auth/offline-mfi/certificate.p7b"
+          printf '%s' "$ANDROID_DEBUG_KEYSTORE" | base64 -d > "$RUNNER_TEMP/carlink-signing.keystore"
+          chmod 600 "$auth/offline-mfi/identity.pk8" "$auth/offline-mfi/certificate.p7b" "$RUNNER_TEMP/carlink-signing.keystore"
+          {
+            echo "DIPLAY_AUTH_ASSETS_DIR=$auth"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/carlink-signing.keystore"
+          } >> "$GITHUB_ENV"
 
       - name: Build release APK
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          export ANDROID_KEYSTORE_PATH="$HOME/.android/debug.keystore"
-          export ANDROID_KEYSTORE_PASSWORD=android
-          export ANDROID_KEY_ALIAS=androiddebugkey
-          export ANDROID_KEY_PASSWORD=android
-          ./gradlew :app:assembleRelease -x lintVitalAnalyzeRelease
+        env:
+          ANDROID_KEYSTORE_PASSWORD: android
+          ANDROID_KEY_ALIAS: androiddebugkey
+          ANDROID_KEY_PASSWORD: android
+        run: ./gradlew :app:assembleRelease -x lintVitalAnalyzeRelease
 
       - name: Upload release APK
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
