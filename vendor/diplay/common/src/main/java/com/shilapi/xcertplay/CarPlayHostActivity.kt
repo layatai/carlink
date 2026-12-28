@@ -1753,17 +1753,12 @@ open class CarPlayHostActivity : ComponentActivity() {
                 }
             }
         }
-        // Fallback for head units without physical cluster projection (e.g. DiLink 3.0/3.5 without digital cluster):
-        // Provide standard virtual cluster stream (1280x720, 16:9 aspect) for CenterMapOverlay and MapEmbedService.
-        MapMirrors.streamAspect = MapMirrors.VIRTUAL_STREAM_ASPECT
-        return CarPlayClusterDisplay.config(
-            widthPixels = 1280,
-            heightPixels = 720,
-            scalePercent = 100,
-            content = AirPlayPersistence.loadClusterContent(this),
-            baseSafeArea = CarPlayClusterDisplay.VIRTUAL_SAFE_AREA_PERCENT,
-        ).also {
-            appendLog("Cluster map: requesting virtual ${it.widthPixels}x${it.heightPixels} (16:9) stream for launcher/center card")
+        // Match the portrait Tomiro card without cropping a landscape stream.
+        val square = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT &&
+            AirPlayPersistence.loadLauncherMapSharing(this) && !AirPlayPersistence.loadCenterMapOverlay(this)
+        return CarPlayClusterDisplay.virtualMap(square, AirPlayPersistence.loadClusterContent(this)).also {
+            MapMirrors.streamAspect = it.widthPixels.toDouble() / it.heightPixels
+            appendLog("Cluster map: requesting virtual ${it.widthPixels}x${it.heightPixels} stream for launcher/center card")
         }
     }
 

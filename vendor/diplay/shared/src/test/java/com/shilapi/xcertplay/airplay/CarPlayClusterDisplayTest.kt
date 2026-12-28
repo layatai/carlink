@@ -5,6 +5,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CarPlayClusterDisplayTest {
+    @Test fun virtualMapMatchesPortraitCardAndKeepsLandscapeResolution() {
+        val portrait = CarPlayClusterDisplay.virtualMap(true, CarPlayClusterDisplay.Content.MAP)
+        assertEquals(1080, portrait.widthPixels)
+        assertEquals(1080, portrait.heightPixels)
+        assertEquals(portrait.widthPhysicalMm, portrait.heightPhysicalMm)
+        val wide = CarPlayClusterDisplay.virtualMap(false, CarPlayClusterDisplay.Content.MAP)
+        assertEquals(1280, wide.widthPixels)
+        assertEquals(720, wide.heightPixels)
+    }
+
     @Test
     fun defaultClusterIsAdvertisedAsAnInputlessMapScreen() {
         val info = AirPlayInfoPlist.build(
