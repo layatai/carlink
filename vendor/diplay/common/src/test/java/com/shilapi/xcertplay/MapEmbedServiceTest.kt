@@ -39,6 +39,21 @@ class MapEmbedSurfaceControlHostShadow {
 @Config(sdk = [33], shadows = [MapEmbedSurfaceControlHostShadow::class])
 @LooperMode(LooperMode.Mode.PAUSED)
 class MapEmbedServiceTest {
+    @Test fun fullscreenPortraitPreservesAllFourCornersAtNativeSize() {
+        val video = android.view.TextureView(org.robolectric.RuntimeEnvironment.getApplication())
+        val original = MapMirrors.streamAspect
+        try {
+            MapMirrors.streamAspect = 1080.0 / 2400
+            MapEmbedService.scaleMap(video, 1080, 2400, fit = true)
+            val corners = floatArrayOf(0f, 0f, 1080f, 0f, 1080f, 2400f, 0f, 2400f)
+            val mapped = corners.copyOf()
+            video.getTransform(android.graphics.Matrix()).mapPoints(mapped)
+            assertArrayEquals(corners, mapped, .001f)
+        } finally {
+            MapMirrors.streamAspect = original
+        }
+    }
+
     @Test fun disablingSharingReleasesAlreadyAttachedMaps() {
         MapEmbedSurfaceControlHostShadow.releases = 0
         MapMirrors.streamAspect = MapMirrors.PHYSICAL_STREAM_ASPECT
