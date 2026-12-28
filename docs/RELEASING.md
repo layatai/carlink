@@ -2,8 +2,8 @@
 
 CarLink releases are built, signed and uploaded **on the maintainer's computer**, never by GitHub
 Actions. Two things exist only on that computer: the release signing key and the CarPlay
-accessory identity (`offline-mfi/`). GitHub Actions only runs the unit tests, lint and test
-builds (`.github/workflows/ci.yml`); releases run `scripts/release.sh`, which runs the same tests
+accessory identity (`offline-mfi/`). GitHub Actions only runs the unit tests and test builds
+(`.github/workflows/ci.yml`); releases run `scripts/release.sh`, which runs the same tests
 before every release.
 
 Installed copies of CarLink find new versions through GitHub's "latest release" API and install

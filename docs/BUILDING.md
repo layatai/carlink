@@ -22,9 +22,11 @@ python3 scripts/resource_collisions.py --check
 The debug APK (`com.carlink.app.hudtest`) is in `app/build/outputs/apk/debug/`. It installs
 alongside DiAuto and DiPlay. Run one projection app at a time.
 
-GitHub Actions runs the resource-collision check, the unit tests, lint, a debug build and, on
-pushes to `main`, an R8 release build (debug-signed and without the CarPlay identity) on pull
-requests and pushes to `main` (`.github/workflows/ci.yml`). It builds no publishable APK.
+GitHub Actions runs the resource-collision check, the unit tests and a debug build on pull
+requests and pushes to `main`, plus an R8 release build (debug-signed and without the CarPlay
+identity) on pushes to `main` (`.github/workflows/ci.yml`). It builds no publishable APK. Lint is
+not run in CI: `:app:lintDebug` hangs in `:carplay-common:lintAnalyzeDebug` on hosted runners; run
+it locally.
 Run the same checks locally before opening a pull request; `dev.sh test` (below) runs the tests
 and resource check.
 

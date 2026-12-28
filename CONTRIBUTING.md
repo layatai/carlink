@@ -17,9 +17,9 @@ How to build, test and submit a change to CarLink. Bug reports and ideas are wel
 
 ## Build and test
 
-GitHub Actions runs the resource-collision check, all five unit-test suites and lint on pull
-requests and pushes to `main` (`.github/workflows/ci.yml`). Run the same tests locally before
-opening a pull request:
+GitHub Actions runs the resource-collision check and all five unit-test suites on pull requests
+and pushes to `main` (`.github/workflows/ci.yml`). Run the same tests locally before opening a
+pull request:
 
 ```sh
 S=.claude/skills/carlink-dev/scripts/dev.sh
