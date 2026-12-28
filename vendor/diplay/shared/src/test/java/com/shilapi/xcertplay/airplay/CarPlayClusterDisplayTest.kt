@@ -8,8 +8,17 @@ class CarPlayClusterDisplayTest {
     @Test fun launcherKeepsFullAspectWhenTheBackgroundHostHasStaleMetrics() {
         for (portrait in listOf(true, false, true)) {
             val map = CarPlayClusterDisplay.launcherMap(1080, 2400, portrait, CarPlayClusterDisplay.Content.MAP)
-            assertEquals(if (portrait) 720 else 1600, map.widthPixels)
-            assertEquals(if (portrait) 1600 else 720, map.heightPixels)
+            assertEquals(if (portrait) 504 else 1120, map.widthPixels)
+            assertEquals(if (portrait) 1120 else 504, map.heightPixels)
+        }
+    }
+
+    @Test fun launcherPreservesAspectAndDoesNotEnlargeSmallDisplays() {
+        for ((w, h) in listOf(1080 to 2400, 1080 to 1920, 1440 to 3200, 360 to 800)) {
+            val map = CarPlayClusterDisplay.launcherMap(w, h, true, CarPlayClusterDisplay.Content.MAP)
+            assertEquals(minOf(504, w), map.widthPixels)
+            assertEquals(w * map.heightPixels, h * map.widthPixels)
+            assertEquals(0, map.heightPixels % 8)
         }
     }
 
