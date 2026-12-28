@@ -1,5 +1,5 @@
-# Source checks only. Release APKs are built, signed and published on the maintainer's
-# computer (scripts/release.sh): neither the signing key nor the CarPlay identity is here.
+# Source checks and test builds. Signed release APKs are built and published on the maintainer's
+# computer (scripts/release.sh): neither the release signing key nor the CarPlay identity is here.
 name: CI
 
 on:
@@ -71,3 +71,31 @@ jobs:
       # No CarPlay identity or signing key in CI; this only checks that the source builds.
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug
+
+      # On merges to main, also build the R8 release variant, signed with the debug key only and
+      # without a CarPlay identity, published as a workflow artifact for testing.
+      - name: Ensure debug signing key
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            mkdir -p "$HOME/.android"
+            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android \
+              -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA -keysize 2048 -validity 10000
+          fi
+
+      - name: Build release APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          export ANDROID_KEYSTORE_PATH="$HOME/.android/debug.keystore"
+          export ANDROID_KEYSTORE_PASSWORD=android
+          export ANDROID_KEY_ALIAS=androiddebugkey
+          export ANDROID_KEY_PASSWORD=android
+          ./gradlew :app:assembleRelease -x lintVitalAnalyzeRelease
+
+      - name: Upload release APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: carlink-release-apk
+          path: app/build/outputs/apk/release/*.apk
