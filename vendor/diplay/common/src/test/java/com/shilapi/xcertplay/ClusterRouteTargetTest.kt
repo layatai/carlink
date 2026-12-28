@@ -170,7 +170,7 @@ class ClusterRouteTargetTest {
 
     private fun config(): AirPlayDisplayConfig? {
         val host = Robolectric.buildActivity(CarPlayHostActivity::class.java).get().also { hosts += it }
-        return CarPlayHostActivity::class.java.getDeclaredMethod("clusterDisplayConfig")
-            .apply { isAccessible = true }.invoke(host) as AirPlayDisplayConfig?
+        return CarPlayHostActivity::class.java.getDeclaredMethod("clusterDisplayConfig", android.util.DisplayMetrics::class.java)
+            .apply { isAccessible = true }.invoke(host, app.resources.displayMetrics) as AirPlayDisplayConfig?
     }
 }

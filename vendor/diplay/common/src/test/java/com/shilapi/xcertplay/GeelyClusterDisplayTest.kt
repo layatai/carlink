@@ -138,8 +138,8 @@ class GeelyClusterDisplayTest {
         onTheMeasuredHeadUnit()
         val host = Robolectric.buildActivity(CarPlayHostActivity::class.java).get()
         try {
-            val config = CarPlayHostActivity::class.java.getDeclaredMethod("clusterDisplayConfig")
-                .apply { isAccessible = true }.invoke(host) as com.shilapi.xcertplay.airplay.AirPlayDisplayConfig
+            val config = CarPlayHostActivity::class.java.getDeclaredMethod("clusterDisplayConfig", android.util.DisplayMetrics::class.java)
+                .apply { isAccessible = true }.invoke(host, app.resources.displayMetrics) as com.shilapi.xcertplay.airplay.AirPlayDisplayConfig
             assertEquals(1920, config.widthPixels)
             assertEquals(720, config.heightPixels)
             assertEquals(1920.0 / 720.0, MapMirrors.streamAspect, 0.00001)

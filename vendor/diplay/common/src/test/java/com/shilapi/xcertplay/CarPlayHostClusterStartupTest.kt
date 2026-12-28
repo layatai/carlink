@@ -87,7 +87,7 @@ class CarPlayHostClusterStartupTest {
     }
 
     @Test fun aLateMagicSentryDisplayReconnectsToReplaceTheVirtualStream() {
-        val config = invoke("clusterDisplayConfig") as AirPlayDisplayConfig
+        val config = invokeClusterConfig() as AirPlayDisplayConfig
         assertEquals(1280, config.widthPixels)
         assertEquals(720, config.heightPixels)
         firstFrame()
@@ -98,21 +98,21 @@ class CarPlayHostClusterStartupTest {
             assertEquals(0, get("restartGeneration"))
             assertSame(controller, get("controller"))
             assertEquals(16.0 / 9, MapMirrors.streamAspect, 0.0001)
-            val native = invoke("clusterDisplayConfig") as AirPlayDisplayConfig
+            val native = invokeClusterConfig() as AirPlayDisplayConfig
             assertEquals(1920, native.widthPixels)
             assertEquals(720, native.heightPixels)
         }
     }
 
     @Test fun aLateDiLink3DisplayReconnectsForItsDifferentNativeSize() {
-        val virtual = invoke("clusterDisplayConfig") as AirPlayDisplayConfig
+        val virtual = invokeClusterConfig() as AirPlayDisplayConfig
         assertEquals(1280, virtual.widthPixels)
         assertEquals(720, virtual.heightPixels)
         firstFrame()
         mockConstruction(ClusterMapPresentation::class.java).use {
             displayAdded(display(DiLink4ClusterDisplay.NAME, "w1280dp-h480dp-mdpi"))
             assertTrue(get("reconnectScheduled") as Boolean)
-            val native = invoke("clusterDisplayConfig") as AirPlayDisplayConfig
+            val native = invokeClusterConfig() as AirPlayDisplayConfig
             assertNotEquals(virtual.widthPixels to virtual.heightPixels,
                 native.widthPixels to native.heightPixels)
         }
@@ -120,7 +120,7 @@ class CarPlayHostClusterStartupTest {
 
     @Test fun anAlreadyNegotiatedNativeDisplayCanReappearWithoutReconnecting() {
         val original = display()
-        val native = invoke("clusterDisplayConfig") as AirPlayDisplayConfig
+        val native = invokeClusterConfig() as AirPlayDisplayConfig
         assertEquals(1920, native.widthPixels)
         assertEquals(720, native.heightPixels)
         ShadowDisplayManager.removeDisplay(original)
@@ -135,7 +135,7 @@ class CarPlayHostClusterStartupTest {
     }
 
     @Test fun aDisplayAddedDuringTheHandshakeRequestsNativeRecoveryButStillWaitsForTheMainFrame() {
-        invoke("clusterDisplayConfig")
+        invokeClusterConfig()
         mockConstruction(ClusterMapPresentation::class.java).use { windows ->
             displayAdded(display())
             assertTrue(windows.constructed().isEmpty())
@@ -216,7 +216,7 @@ class CarPlayHostClusterStartupTest {
     }
 
     @Test fun lateAdbRouteConfirmationReconnectsWhenTheSessionHasOnlyTheVirtualStream() {
-        val virtual = invoke("clusterDisplayConfig") as AirPlayDisplayConfig
+        val virtual = invokeClusterConfig() as AirPlayDisplayConfig
         assertEquals(1280, virtual.widthPixels)
         AirPlayPersistence.saveAdbClusterEnabled(activity, true)
         confirmAdbRoute()
@@ -231,7 +231,7 @@ class CarPlayHostClusterStartupTest {
 
     @Test fun lateAdbRouteConfirmationKeepsAnAlreadyNegotiatedNativeStream() {
         AirPlayPersistence.saveAdbClusterEnabled(activity, true)
-        val native = invoke("clusterDisplayConfig") as AirPlayDisplayConfig
+        val native = invokeClusterConfig() as AirPlayDisplayConfig
         assertEquals(1920, native.widthPixels)
         assertEquals(720, native.heightPixels)
         val window = confirmAdbRoute()
@@ -273,7 +273,7 @@ class CarPlayHostClusterStartupTest {
     @Test fun adbProfileIsNegotiatedBeforeTheClusterWindowConfirmsItsRoute() {
         AirPlayPersistence.saveAdbClusterEnabled(activity, true)
         assertFalse(ClusterActivityOutput.hasConfirmedRoute())
-        val config = invoke("clusterDisplayConfig") as AirPlayDisplayConfig
+        val config = invokeClusterConfig() as AirPlayDisplayConfig
         assertEquals(1920, config.widthPixels)
         assertEquals(720, config.heightPixels)
         invoke("ensureClusterPresentation")
@@ -284,7 +284,7 @@ class CarPlayHostClusterStartupTest {
     @Test fun dilink51ProfileDoesNotWaitForItsPhysicalDisplay() {
         ShadowBuild.setFingerprint(DiLink51ClusterLayout.FINGERPRINT)
         assertNull(ClusterMapPresentation.findDisplay(activity))
-        assertEquals(DiLink51ClusterLayout.streamConfig(), invoke("clusterDisplayConfig"))
+        assertEquals(DiLink51ClusterLayout.streamConfig(), invokeClusterConfig())
     }
 
     @Test fun losingTheSessionCancelsAPendingAdbLaunch() {
@@ -337,6 +337,9 @@ class CarPlayHostClusterStartupTest {
     private fun listener(generation: Int = 0) = activity.javaClass
         .getDeclaredMethod("createSessionListener", Int::class.javaPrimitiveType)
         .apply { isAccessible = true }.invoke(activity, generation) as AirPlaySessionListener
+    private fun invokeClusterConfig(): AirPlayDisplayConfig? =
+        activity.javaClass.getDeclaredMethod("clusterDisplayConfig", android.util.DisplayMetrics::class.java)
+            .apply { isAccessible = true }.invoke(activity, activity.resources.displayMetrics) as AirPlayDisplayConfig?
     private fun invoke(name: String): Any? = activity.javaClass.getDeclaredMethod(name)
         .apply { isAccessible = true }.invoke(activity)
     private fun invokeSurface(name: String, surface: Surface) = activity.javaClass.getDeclaredMethod(name, Surface::class.java)

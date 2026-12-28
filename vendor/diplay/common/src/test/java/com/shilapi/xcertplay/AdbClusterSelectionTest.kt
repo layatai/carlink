@@ -59,8 +59,8 @@ class AdbClusterSelectionTest {
     @Test fun enabledAdbRoutePreparesItsNativeStreamBeforeTheWindowAppears() {
         AirPlayPersistence.saveAdbClusterEnabled(app, true)
         val host = Robolectric.buildActivity(CarPlayHostActivity::class.java).get()
-        val config = CarPlayHostActivity::class.java.getDeclaredMethod("clusterDisplayConfig")
-            .apply { isAccessible = true }.invoke(host) as AirPlayDisplayConfig
+        val config = CarPlayHostActivity::class.java.getDeclaredMethod("clusterDisplayConfig", android.util.DisplayMetrics::class.java)
+            .apply { isAccessible = true }.invoke(host, app.resources.displayMetrics) as AirPlayDisplayConfig
         assertFalse(ClusterActivityOutput.hasConfirmedRoute())
         assertEquals(1920, config.widthPixels)
         assertEquals(720, config.heightPixels)

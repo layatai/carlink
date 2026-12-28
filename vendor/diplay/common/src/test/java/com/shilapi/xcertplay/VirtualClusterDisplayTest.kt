@@ -43,5 +43,6 @@ class VirtualClusterDisplayTest {
     }
 
     private fun config(): AirPlayDisplayConfig? = activity.javaClass
-        .getDeclaredMethod("clusterDisplayConfig").apply { isAccessible = true }.invoke(activity) as AirPlayDisplayConfig?
+        .getDeclaredMethod("clusterDisplayConfig", android.util.DisplayMetrics::class.java)
+        .apply { isAccessible = true }.invoke(activity, activity.resources.displayMetrics) as AirPlayDisplayConfig?
 }

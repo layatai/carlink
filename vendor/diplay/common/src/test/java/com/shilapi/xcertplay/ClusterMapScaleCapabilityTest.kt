@@ -127,8 +127,8 @@ class ClusterMapScaleCapabilityTest {
 
     private fun cluster(scale: Int): AirPlayDisplayConfig {
         AirPlayPersistence.saveClusterMapScalePercent(activity, scale)
-        return activity.javaClass.getDeclaredMethod("clusterDisplayConfig")
-            .apply { isAccessible = true }.invoke(activity) as AirPlayDisplayConfig
+        return activity.javaClass.getDeclaredMethod("clusterDisplayConfig", android.util.DisplayMetrics::class.java)
+            .apply { isAccessible = true }.invoke(activity, activity.resources.displayMetrics) as AirPlayDisplayConfig
     }
 
     private fun projectionDisplay(width: Int, height: Int) {
