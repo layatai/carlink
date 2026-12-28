@@ -76,8 +76,8 @@ object CarPlayClusterDisplay {
     private const val WIDTH_PHYSICAL_MM = 292 // a 12.3-inch 8:3 cluster panel; Apple Maps ignores it here
     private const val FPS = 30
 
-    // 504 × 1120 preserves a 9:20 phone panel with both dimensions aligned to 8 pixels.
-    private const val LAUNCHER_SHORT_EDGE = 504
+    // 360 × 800 preserves a 9:20 phone panel with both dimensions aligned to 8 pixels.
+    private const val LAUNCHER_SHORT_EDGE = 360
 
     // Keep the entire map visible while making the navigation symbols larger.
     fun launcherMap(width: Int, height: Int, portrait: Boolean, content: Content): AirPlayDisplayConfig {
