@@ -2101,6 +2101,8 @@ private class AudioRenderer(
     @Volatile var onRoutedToEarpiece: (() -> Unit)? = null
     private var routingListener: AudioRouting.OnRoutingChangedListener? = null
     private var lastPcmWriteNs = 0L
+    private var lastPromptNs = 0L
+    private val navigationPrompt get() = mappedChannel == AudioChannel.NAVIGATION && format.codec == AudioCodecKind.OPUS
     private var rebufferCount = 0
     private var rebufferPauseReportCount = 0
     private var rebufferRecoverReportCount = 0
@@ -2208,9 +2210,12 @@ private class AudioRenderer(
         // song is heard over the new one (#1031). pause() + flush() are
         // quick calls; they never wait for the worker thread or for the
         // vendor codec stop that release() may block in.
-        stopTrackNow()
+        // Let the worker finish the queued end of a direction instead of flushing the last word.
+        if (!navigationPrompt) {
+            stopTrackNow()
+            thread.interrupt()
+        }
         NavigationPlayback.close(navigationPlaybackToken)
-        thread.interrupt()
     }
 
     /**
@@ -2333,6 +2338,7 @@ private class AudioRenderer(
             if (running) reportFailure(error)
             throw error
         } finally {
+            if (navigationPrompt && !running) runCatching { finishPrompt() }
             runCatching { reportMediaStart(force = true) }
             runCatching { logStatsIfDue(force = true) }
             release()
@@ -2962,6 +2968,7 @@ private class AudioRenderer(
             writtenFramesThisWindow += framesWritten
             bufferProgress.written(count)
             lastPcmWriteNs = System.nanoTime()
+            if (navigationPrompt && data !== silence) lastPromptNs = lastPcmWriteNs
             if (playbackStarted) reportNavigationPlayback(track)
             if (playbackStarted) trimClock(track)
             if (!playbackStarted) {
@@ -3516,9 +3523,29 @@ private class AudioRenderer(
         return frameNs
     }
 
+    private fun finishPrompt() {
+        val output = track ?: return
+        if (!playbackStarted && prebufferBytes > 0) startPlayback(output)
+        val deadline = System.nanoTime() + 350_000_000L
+        while (playbackStarted && System.nanoTime() < deadline &&
+            (output.playbackHeadPosition.toLong() and 0xffffffffL) < totalWrittenFrames) {
+            Thread.sleep(AUDIO_POLL_MILLIS)
+        }
+    }
+
     private fun maintainPlaybackBuffer() {
         val track = track ?: return
         if (headAtClose != null) return // CarLink: #97 the flushed head would read as a wrap (#190 review)
+        if (navigationPrompt && playbackStarted && queue.isEmpty()) {
+            val pending = totalWrittenFrames - (track.playbackHeadPosition.toLong() and 0xffffffffL)
+            val padding = MediaAudioBuffer.promptPadding(format.sampleRate, pending,
+                (System.nanoTime() - lastPromptNs) / 1_000_000L)
+            if (padding > 0) {
+                val bytes = padding * frameBytes
+                if (silence.size < bytes) silence = ByteArray(bytes) else silence.fill(0, 0, bytes)
+                writePcm(silence, 0, bytes)
+            }
+        }
         if (bufferProgress.shouldRebuffer(streamChannel() == AudioChannel.MEDIA, playbackStarted,
                 track.underrunCount > underrunsAtPlaybackStart, queue.isEmpty(), track.playbackHeadPosition,
                 startThresholdBytes / 2L)) {

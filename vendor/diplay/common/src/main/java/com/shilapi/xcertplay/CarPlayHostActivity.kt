@@ -5298,6 +5298,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             rightHandDrive = rightHandDrive,
             hevc = sessionHevc,
             microphone = microphoneAvailable,
+            duplexMainFormat = !microphoneAvailable && AirPlayPersistence.loadLauncherMapSharing(this),
             microphoneOpus = com.shilapi.xcertplay.media.OpusEncoderSupport.isAvailable(),
             manufacturer = normalizedManufacturer(),
             model = normalizedModel(),

@@ -4,6 +4,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class MediaAudioBufferTest {
+    @Test fun promptPaddingOnlyBridgesShortGapsBelowThePlaybackFloor() {
+        assertEquals(0, MediaAudioBuffer.promptPadding(48000, 0, 20))
+        assertEquals(0, MediaAudioBuffer.promptPadding(48000, 3840, 100))
+        assertEquals(4320, MediaAudioBuffer.promptPadding(48000, 2400, 50))
+        assertEquals(0, MediaAudioBuffer.promptPadding(48000, 0, 251))
+        assertEquals(0, MediaAudioBuffer.promptPadding(48000, -1, 50))
+    }
+
     @Test
     fun `music buffers the chosen delay plus headroom`() {
         // 48 kHz stereo 16-bit = 192 000 bytes/s.

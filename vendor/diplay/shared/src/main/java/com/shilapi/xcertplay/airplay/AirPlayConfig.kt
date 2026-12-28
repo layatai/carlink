@@ -76,6 +76,8 @@ data class AirPlayConfig(
     val hevc: Boolean = false,
     val disableAudioOutput: Boolean = false,
     val microphone: Boolean = false,
+    // Negotiate a duplex main format for iOS audio routing without enabling Android capture.
+    val duplexMainFormat: Boolean = false,
     /**
      * Whether to offer Opus alongside PCM for the microphone. Both platform and bundled software
      * encoding count toward [com.shilapi.xcertplay.media.OpusEncoderSupport]; an older Android

@@ -52,7 +52,7 @@ object AirPlayInfoPlist {
         )
         if (!config.disableAudioOutput) {
             info["audioLatencies"] = audioLatencies()
-            info["audioFormats"] = audioFormats(config.entertainmentSampleRates ?: listOf(config.entertainmentSampleRate), config.microphone, config.mainBufferedAudio, config.microphoneOpus,
+            info["audioFormats"] = audioFormats(config.entertainmentSampleRates ?: listOf(config.entertainmentSampleRate), config.microphone || config.duplexMainFormat, config.mainBufferedAudio, config.microphoneOpus,
                 config.speechWithout8And16Khz, config.callAtCallRate)
         }
         info["extendedFeatures"] = listOf("vocoderInfo", "enhancedRequestCarUI")

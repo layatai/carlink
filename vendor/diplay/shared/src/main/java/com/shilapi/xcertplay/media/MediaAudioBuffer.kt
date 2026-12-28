@@ -30,6 +30,13 @@ object MediaAudioBuffer {
     fun sanitizeWireless(millis: Int): Int = millis.takeIf { it in wirelessPresets } ?: DEFAULT_MILLIS
     fun sanitizeWired(millis: Int): Int = millis.takeIf { it in wiredPresets } ?: DEFAULT_MILLIS
 
+    // Maps sends bursts about 100 ms apart. Keep AudioTrack running through a brief pause,
+    // without adding delay when there is enough queued speech or an idle route stays open.
+    fun promptPadding(rate: Int, pendingFrames: Long, sinceSpeechMs: Long): Int {
+        if (sinceSpeechMs !in 30..250 || pendingFrames !in 0 until rate * 80L / 1000) return 0
+        return (rate * 140L / 1000 - pendingFrames).toInt()
+    }
+
     data class Plan(val trackBufferBytes: Int, val startBytes: Int)
 
     /**

@@ -273,6 +273,12 @@ class AirPlayInfoPlistTest {
                 .map { it as Map<*, *> }
                 .single { it["type"] == 100 && it["audioType"] == "default" }
 
+        val playback = base.copy(duplexMainFormat = true)
+        assertFalse(playback.microphone)
+        val formats = AirPlayInfoPlist.build(playback)
+        assertEquals(0x70004154, defaultAudio(formats)["audioInputFormats"])
+        assertEquals(AirPlayInfoPlist.build(base.copy(microphone = true))["audioFormats"], formats["audioFormats"])
+        assertFalse(defaultAudio(AirPlayInfoPlist.build(base)).containsKey("audioInputFormats"))
         assertFalse(telephony(AirPlayInfoPlist.build(base)).containsKey("audioInputFormats"))
         assertTrue(
             telephony(AirPlayInfoPlist.build(base.copy(microphone = true)))
