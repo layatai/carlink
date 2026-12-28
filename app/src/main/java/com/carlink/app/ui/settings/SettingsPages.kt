@@ -1,5 +1,6 @@
 package com.carlink.app.ui.settings
 
+import com.shilapi.xcertplay.AirPlayPersistence
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -217,6 +218,18 @@ private fun LazyListScope.displayPage(ui: SettingsUi, actions: SettingsActions, 
             GroupDivider()
             // The settings power users change (resolution, 60 fps, HEVC, interface width), one tap away.
             LinkRow(stringResource(R.string.carlink_settings_picture_more), openAdvanced, stringResource(R.string.carlink_settings_picture_more_detail))
+        }
+    }
+    if (android.os.Build.VERSION.SDK_INT >= 30) item("tomiro-map") {
+        val context = LocalContext.current
+        var sharing by androidx.compose.runtime.remember(context) {
+            mutableStateOf(AirPlayPersistence.loadLauncherMapSharing(context))
+        }
+        SettingsGroup("Tomiro") {
+            SwitchRow(stringResource(R.string.tomiro_map), sharing, {
+                AirPlayPersistence.saveLauncherMapSharing(context, it)
+                sharing = it
+            }, description = stringResource(R.string.tomiro_map_detail))
         }
     }
     // One place for day and night: the phone's maps and CarLink's own screens, side by side (#95).

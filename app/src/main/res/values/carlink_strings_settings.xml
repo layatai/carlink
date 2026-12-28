@@ -448,4 +448,6 @@
     <string name="carlink_settings_language_detail">For CarLink\'s own screens. CarPlay and Android Auto keep your phone\'s language.</string>
     <!-- The first choice: CarLink follows the language of this screen's Android. -->
     <string name="carlink_settings_language_system">Same as the system</string>
+    <string name="tomiro_map">Share live CarPlay map</string>
+    <string name="tomiro_map_detail">Allow companion apps signed with the same key to display the map. Reconnect CarPlay to start sharing.</string>
 </resources>

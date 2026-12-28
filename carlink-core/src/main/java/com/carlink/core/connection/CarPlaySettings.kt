@@ -399,7 +399,8 @@ object CarPlaySettingsPolicy {
             off(BydOutputSettings::clusterSong, BydOutputSettings::setClusterSong)
             off(BydOutputSettings::hudSong, BydOutputSettings::setHudSong)
             off(BydOutputSettings::carPlayCalls, BydOutputSettings::setCarPlayCalls)
-            off(AirPlayPersistence::loadClusterMapEnabled, AirPlayPersistence::saveClusterMapEnabled)
+            // Request the secondary map stream without enabling vehicle integrations.
+            AirPlayPersistence.saveClusterMapEnabled(context, AirPlayPersistence.loadLauncherMapSharing(context))
             off(AirPlayPersistence::loadCenterMapOverlay, AirPlayPersistence::saveCenterMapOverlay)
             off(AirPlayPersistence::loadAdbClusterEnabled, AirPlayPersistence::saveAdbClusterEnabled)
             off(CarHotspotSettings::enabled, CarHotspotSettings::setEnabled)

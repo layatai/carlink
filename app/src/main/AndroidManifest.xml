@@ -10,6 +10,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <permission android:name="${applicationId}.permission.READ_CARPLAY_MAP" android:protectionLevel="signature" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
@@ -96,5 +97,10 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/carlink_file_paths" />
         </provider>
+        <!-- Explicit binding only. The engine also checks runtime sharing consent. -->
+        <service android:name="com.shilapi.xcertplay.MapEmbedService"
+            android:exported="true"
+            android:permission="${applicationId}.permission.READ_CARPLAY_MAP"
+            tools:replace="android:exported" />
     </application>
 </manifest>

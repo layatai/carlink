@@ -179,6 +179,17 @@ class CarPlaySettingsTest {
         assertFalse(map(UnifiedSettings(bydDirections = false), profile = VehicleProfile.BYD_DILINK).vehicle.navigationOutput)
     }
 
+    @Test fun sharingRequestsOnlyTheVirtualMapUntilRevoked() {
+        val values = map(UnifiedSettings())
+        for (share in listOf(false, true, false)) {
+            AirPlayPersistence.saveLauncherMapSharing(app, share)
+            CarPlaySettingsPolicy.apply(app, values)
+            assertEquals(share, AirPlayPersistence.loadClusterMapEnabled(app))
+            assertFalse(AirPlayPersistence.loadCenterMapOverlay(app))
+            assertFalse(CarPlayHostIntegration.vehicleIntegrations)
+        }
+    }
+
     @Test fun applyWritesGenericValuesIntoDiPlay() {
         BydOutputSettings.setBatteryToIphone(app, true)
         AirPlayPersistence.saveClusterMapEnabled(app, true)
