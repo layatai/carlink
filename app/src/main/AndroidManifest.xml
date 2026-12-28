@@ -101,6 +101,8 @@
         <service android:name="com.shilapi.xcertplay.MapEmbedService"
             android:exported="true"
             android:permission="${applicationId}.permission.READ_CARPLAY_MAP"
-            tools:replace="android:exported" />
+            tools:replace="android:exported">
+            <meta-data android:name="com.carlink.FULLSCREEN_MAP" android:value="true" />
+        </service>
     </application>
 </manifest>

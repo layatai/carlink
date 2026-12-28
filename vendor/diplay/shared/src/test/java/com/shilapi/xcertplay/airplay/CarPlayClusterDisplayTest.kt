@@ -6,11 +6,11 @@ import org.junit.Test
 
 class CarPlayClusterDisplayTest {
     @Test fun virtualMapMatchesPortraitCardAndKeepsLandscapeResolution() {
-        val portrait = CarPlayClusterDisplay.virtualMap(true, CarPlayClusterDisplay.Content.MAP)
+        val portrait = CarPlayClusterDisplay.virtualMap(1080, 2400, CarPlayClusterDisplay.Content.MAP)
         assertEquals(1080, portrait.widthPixels)
-        assertEquals(1080, portrait.heightPixels)
-        assertEquals(portrait.widthPhysicalMm, portrait.heightPhysicalMm)
-        val wide = CarPlayClusterDisplay.virtualMap(false, CarPlayClusterDisplay.Content.MAP)
+        assertEquals(2400, portrait.heightPixels)
+        assertEquals(0.45, requireNotNull(portrait.widthPhysicalMm).toDouble() / requireNotNull(portrait.heightPhysicalMm), .002)
+        val wide = CarPlayClusterDisplay.virtualMap(1280, 720, CarPlayClusterDisplay.Content.MAP)
         assertEquals(1280, wide.widthPixels)
         assertEquals(720, wide.heightPixels)
     }

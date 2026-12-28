@@ -76,13 +76,13 @@ object CarPlayClusterDisplay {
     private const val WIDTH_PHYSICAL_MM = 292 // a 12.3-inch 8:3 cluster panel; Apple Maps ignores it here
     private const val FPS = 30
 
-    fun virtualMap(square: Boolean, content: Content) = config(
-        widthPixels = if (square) 1080 else 1280,
-        heightPixels = if (square) 1080 else 720,
-        scalePercent = 100,
-        content = content,
-        baseSafeArea = VIRTUAL_SAFE_AREA_PERCENT,
-    )
+    fun virtualMap(width: Int, height: Int, content: Content): AirPlayDisplayConfig {
+        val map = config(width, height, scalePercent = 100, content = content,
+            baseSafeArea = VIRTUAL_SAFE_AREA_PERCENT)
+        if (width >= height) return map
+        return map.copy(widthPhysicalMm = Math.round(WIDTH_PHYSICAL_MM * width.toDouble() / height).toInt(),
+            heightPhysicalMm = WIDTH_PHYSICAL_MM)
+    }
 
     fun config(
         widthPixels: Int,

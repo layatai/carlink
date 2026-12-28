@@ -104,7 +104,7 @@ class MapEmbedService : Service() {
         }
         val embed = Embed(
             createDisplayContext(display), client, uid, "launcher:${nextId++}",
-            data.getBinder(KEY_HOST_TOKEN)!!, display, data.getInt(KEY_WIDTH), data.getInt(KEY_HEIGHT),
+            data.getBinder(KEY_HOST_TOKEN)!!, display, data.getInt(KEY_WIDTH), data.getInt(KEY_HEIGHT), data.getBoolean("fitMap"),
         )
         embeds[client.binder] = embed
         runCatching { client.binder.linkToDeath({ main.post { embeds.remove(client.binder)?.release() } }, 0) }
@@ -139,6 +139,7 @@ class MapEmbedService : Service() {
         display: android.view.Display,
         width: Int,
         height: Int,
+        private val fitMap: Boolean,
     ) {
         private val host = SurfaceControlViewHost(context, display, hostToken)
         private var released = false
@@ -153,11 +154,11 @@ class MapEmbedService : Service() {
             surfaceTextureListener = object : TextureView.SurfaceTextureListener {
                 override fun onSurfaceTextureAvailable(texture: SurfaceTexture, w: Int, h: Int) {
                     if (released) return
-                    cropToFill(this@apply, w, h)
+                    scaleMap(this@apply, w, h, fitMap)
                     surface = Surface(texture).also { MapMirrors.set(key, it) }
                 }
 
-                override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, w: Int, h: Int) = cropToFill(this@apply, w, h)
+                override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, w: Int, h: Int) = scaleMap(this@apply, w, h, fitMap)
                 override fun onSurfaceTextureUpdated(texture: SurfaceTexture) = Unit
 
                 override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
@@ -170,7 +171,7 @@ class MapEmbedService : Service() {
             }
         }
         private val aspectListener: () -> Unit = {
-            if (!released) cropToFill(video, video.width, video.height)
+            if (!released) scaleMap(video, video.width, video.height, fitMap)
         }
         private val streamListener: (Boolean) -> Unit = { active ->
             waiting.visibility = if (active) TextView.GONE else TextView.VISIBLE
@@ -249,13 +250,12 @@ class MapEmbedService : Service() {
         const val ERROR_BAD_REQUEST = "bad_request"
         const val ERROR_TOO_MANY = "too_many" // this app or all apps already show the most maps allowed
 
-        /** Keeps the stream's shape (8:3 or 16:9) and fills the view, cutting the edges that do not fit. */
-        internal fun cropToFill(view: TextureView, width: Int, height: Int) {
+        // Existing launchers fill the card. Tomiro requests the entire frame, even after rotation.
+        internal fun scaleMap(view: TextureView, width: Int, height: Int, fit: Boolean) {
             if (width <= 0 || height <= 0) return
-            val viewAspect = width.toFloat() / height
-            val stream = MapMirrors.streamAspect.toFloat()
-            val scaleX = if (viewAspect < stream) stream / viewAspect else 1f
-            val scaleY = if (viewAspect > stream) viewAspect / stream else 1f
+            val ratio = MapMirrors.streamAspect.toFloat() * height / width
+            val scaleX = if (fit) minOf(1f, ratio) else maxOf(1f, ratio)
+            val scaleY = scaleX / ratio
             view.setTransform(Matrix().apply { setScale(scaleX, scaleY, width / 2f, height / 2f) })
         }
     }

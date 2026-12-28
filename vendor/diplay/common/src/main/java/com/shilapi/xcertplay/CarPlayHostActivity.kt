@@ -1661,7 +1661,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         override fun onDisplayChanged(displayId: Int) = Unit
     }
 
-    private fun clusterDisplayConfig(): AirPlayDisplayConfig? {
+    private fun clusterDisplayConfig(screen: android.util.DisplayMetrics): AirPlayDisplayConfig? {
         adbClusterConfigured = false
         clusterStreamOnDisplay = false
         requestedSmallWindowForStream = null
@@ -1753,10 +1753,13 @@ open class CarPlayHostActivity : ComponentActivity() {
                 }
             }
         }
-        // Match the portrait Tomiro card without cropping a landscape stream.
-        val square = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT &&
-            AirPlayPersistence.loadLauncherMapSharing(this) && !AirPlayPersistence.loadCenterMapOverlay(this)
-        return CarPlayClusterDisplay.virtualMap(square, AirPlayPersistence.loadClusterContent(this)).also {
+        // Negotiate the full dashboard in physical pixels, independent of the CarPlay app window.
+        val fullscreen = AirPlayPersistence.loadLauncherMapSharing(this) && !AirPlayPersistence.loadCenterMapOverlay(this)
+        return CarPlayClusterDisplay.virtualMap(
+            if (fullscreen) screen.widthPixels else 1280,
+            if (fullscreen) screen.heightPixels else 720,
+            AirPlayPersistence.loadClusterContent(this),
+        ).also {
             MapMirrors.streamAspect = it.widthPixels.toDouble() / it.heightPixels
             appendLog("Cluster map: requesting virtual ${it.widthPixels}x${it.heightPixels} stream for launcher/center card")
         }
@@ -5267,7 +5270,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             btMac = DiPlayBluetooth.localAddress(this) ?: DiPlayBootstrap.deviceId(airPlayIdentity),
             sourceVersion = "950.7.1",
             main = declared,
-            cluster = clusterDisplayConfig(),
+            cluster = clusterDisplayConfig(screen),
             rightHandDrive = rightHandDrive,
             hevc = sessionHevc,
             microphone = microphoneAvailable,

@@ -73,6 +73,10 @@ class MapEmbedServiceTest {
             video.getTransform(android.graphics.Matrix()).getValues(matrix)
             assertEquals("An existing launcher surface must follow negotiated geometry", 1.5f,
                 matrix[android.graphics.Matrix.MSCALE_Y], 0.001f)
+            MapEmbedService.scaleMap(video, 1200, 450, fit = true)
+            video.getTransform(android.graphics.Matrix()).getValues(matrix)
+            assertEquals(2f / 3, matrix[android.graphics.Matrix.MSCALE_X], .001f)
+            assertEquals(1f, matrix[android.graphics.Matrix.MSCALE_Y], .001f)
             AirPlayPersistence.saveLauncherMapSharing(service, false)
             shadowOf(Looper.getMainLooper()).idle()
             assertTrue("Turning sharing off must release existing launcher maps", embeds.isEmpty())
